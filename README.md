@@ -2,7 +2,7 @@
 
 Pengenalan wajah karakter menggunakan Python, Haar Cascade, dan OpenCV LBPH. Menu lokal mengikuti soal `O272-MATH6168-ON01-00`: training/evaluasi, prediksi, dan Exit.
 
-**Status:** kode dan dependency belum dijalankan atau diuji. Versi dipatok untuk reproduksibilitas, bukan sebagai klaim kompatibilitas yang sudah terverifikasi.
+**Hasil uji lokal (Windows, Python 3.12.4):** model mengenali 20 dari 42 wajah uji dengan benar (47,62%). Dua gambar uji dilewati karena wajah tidak terdeteksi. Prediksi `test/Luffy.jpg` menghasilkan `Luffy 78.65%` di jendela `Predict Result`.
 
 ## Struktur
 
@@ -16,7 +16,9 @@ operation-nakama/
 ├── .gitignore
 ├── requirements.txt
 ├── requirements-kaggle.txt
-├── main.py
+├── main.py                 # Menu, CLI, dan tampilan prediksi
+├── faces.py                # Pembacaan gambar dan deteksi wajah
+├── model.py                # Split, pelatihan, evaluasi, dan penyimpanan model
 ├── check.py
 └── README.md
 ```
@@ -57,8 +59,8 @@ Input your choice >>
 ```
 
 1. Pilih `1` untuk training, evaluasi, dan penyimpanan model.
-2. Pilih `2`, lalu masukkan absolute path gambar, misalnya `D:\SEMESTER 7\ComputerVision_LAB\operation-nakama\test\Luffy.jpg`. Model diperiksa sebelum input gambar diminta.
-3. Hasil disimpan sebagai `outputs/prediction.jpg` dan ditampilkan dalam jendela `Predict Result`. Tekan tombol keyboard saat jendela aktif untuk kembali ke menu.
+2. Pilih `2`, lalu masukkan absolute path gambar. Di PowerShell, jalankan `(Resolve-Path .\test\Luffy.jpg).Path` dari folder proyek untuk mendapatkan path gambar contoh. Model diperiksa sebelum input gambar diminta.
+3. Hasil disimpan sebagai `outputs/prediction.jpg` dan ditampilkan dalam jendela `Predict Result`. Tutup jendela atau tekan tombol keyboard saat jendela aktif untuk kembali ke menu.
 4. Pilih `3` untuk menutup jendela dan mencetak `Nakama-tachi, sayonara.`.
 
 ### Perintah noninteraktif
@@ -79,7 +81,7 @@ Path relatif CLI dihitung dari direktori kerja terminal. Default dataset/output 
 - Crop disamakan menjadi 200 × 200 piksel. Wajah serta label training/testing disimpan dalam list sebelum training LBPH.
 - File rusak dan gambar tanpa wajah dilaporkan lalu dilewati. Jika suatu kelas tidak lagi memiliki wajah training atau testing, training dihentikan agar kelas tidak hilang diam-diam.
 - `Average Accuracy = prediksi benar / jumlah wajah uji yang berhasil diproses × 100%`. Ini akurasi keseluruhan sampel yang dievaluasi, bukan probabilitas prediksi gambar tunggal. Jumlah gambar dilewati ikut dilaporkan.
-- LBPH mengembalikan **jarak**: lebih kecil berarti lebih mirip. Untuk memenuhi contoh tampilan persentase, overlay memakai `score = 100 / (1 + distance / 100)` dan diberi label `(score)`. Skor ini tidak terkalibrasi, bukan probabilitas, bukan akurasi evaluasi, dan tidak harus sama dengan angka contoh soal.
+- LBPH mengembalikan **jarak**: lebih kecil berarti lebih mirip. Gambar menampilkan nama dan persentase seperti `Luffy 80.92%`, sesuai format contoh soal. Terminal menyebut persentase ini sebagai skor tampilan: `100 / (1 + distance / 100)`. Skor ini tidak terkalibrasi dan tidak menunjukkan probabilitas atau akurasi evaluasi.
 - Model selalu memilih kelas terdekat yang dikenal. Belum ada ambang penolakan karakter tidak dikenal; tambahkan hanya setelah ada data validasi untuk kalibrasi.
 - Model dan label disimpan bersama dalam `outputs/model-<id>/model.yml` dan `labels.json`. `outputs/current.txt` menunjuk generasi aktif. Penunjuk diganti setelah kedua file tersimpan; generasi lama dipertahankan. Salin seluruh folder output untuk memindahkan model.
 - `prediction.jpg` diganti setiap prediksi berhasil. Salin jika ingin menyimpan hasil sebelumnya.
@@ -93,7 +95,7 @@ Kaggle menggunakan Python bawaan runtime, bukan `.venv` lokal. Catat versinya; r
 ### 1. Siapkan input dan kode
 
 - Unggah `dataset/` dan `test/` sebagai Kaggle Dataset privat, kemudian pilih **Add Input**.
-- Unggah `main.py` dan `requirements-kaggle.txt` sebagai input kode, atau clone repositori ke `/kaggle/working/operation-nakama`.
+- Unggah `main.py`, `faces.py`, `model.py`, dan `requirements-kaggle.txt` ke folder input kode yang sama, atau clone repositori ke `/kaggle/working/operation-nakama`.
 - Contoh berikut menganggap kode berada pada `/kaggle/working/operation-nakama`. Sesuaikan path dengan lokasi sebenarnya.
 - Ganti `nama-dataset` pada contoh dengan nama input Kaggle milikmu. Pastikan struktur folder cocok.
 
@@ -144,7 +146,7 @@ Jalankan dari `operation-nakama/` bila ingin membuat repositori:
 ```powershell
 git init
 git check-ignore dataset/Luffy/example.jpg test/example.jpg
-git add .gitignore main.py check.py requirements.txt requirements-kaggle.txt README.md
+git add .gitignore main.py faces.py model.py check.py requirements.txt requirements-kaggle.txt README.md
 git status --short
 ```
 
@@ -152,7 +154,7 @@ Periksa daftar staged sebelum commit. `.gitignore` tidak otomatis menghapus file
 
 ## Pemeriksaan opsional
 
-Pemeriksaan belum dijalankan. Untuk menjalankannya nanti:
+Pemeriksaan lulus pada Python 3.12.4. Untuk menjalankannya kembali:
 
 ```powershell
 .\.venv\Scripts\python.exe check.py

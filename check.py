@@ -6,7 +6,8 @@ from tempfile import TemporaryDirectory
 
 import numpy as np
 
-from main import FACE_SIZE, load_model, recognizer, split_files
+from faces import FACE_SIZE
+from model import load_model, recognizer, split_files
 
 
 def main():
