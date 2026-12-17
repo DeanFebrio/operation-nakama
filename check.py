@@ -1,5 +1,3 @@
-"""Optional checks: python check.py. Uses synthetic images, not the dataset."""
-
 import json
 from pathlib import Path
 from tempfile import TemporaryDirectory

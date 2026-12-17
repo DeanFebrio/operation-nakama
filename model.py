@@ -4,7 +4,7 @@ import json
 from pathlib import Path
 import tempfile
 
-import cv2
+import cv2 as cv
 import numpy as np
 
 from faces import detector, extract_face, read_image
@@ -21,9 +21,10 @@ def split_files(files):
 
 
 def recognizer():
-    if not hasattr(cv2, "face"):
+    if not hasattr(cv, "face"):
         raise ValueError("OpenCV contrib diperlukan. Periksa requirements dan instalasi OpenCV.")
-    return cv2.face.LBPHFaceRecognizer_create()
+    model = cv.face.LBPHFaceRecognizer_create()
+    return model
 
 
 def collect_faces(files, label, cascade):
@@ -31,7 +32,7 @@ def collect_faces(files, label, cascade):
     for path in files:
         try:
             result = extract_face(read_image(path), cascade)
-        except (ValueError, OSError, cv2.error) as error:
+        except (ValueError, OSError, cv.error) as error:
             print(f"Dilewati: {path}: {error}")
             continue
         if result is None:
@@ -51,7 +52,7 @@ def train(dataset, output):
         raise ValueError("Dataset harus memiliki subfolder untuk setiap karakter.")
 
     cascade = detector()
-    train_faces, train_labels, test_faces, test_labels = [], [], [], []
+    face_list, label_list, test_faces, test_labels = [], [], [], []
     names = {}
     total_train = total_test = 0
     for label, directory in enumerate(classes):
@@ -65,20 +66,21 @@ def train(dataset, output):
         if not faces or not evaluated_faces:
             raise ValueError(f"Kelas {directory.name} perlu wajah valid pada train dan test. Perbaiki dataset.")
         names[str(label)] = directory.name
-        train_faces.extend(faces)
-        train_labels.extend(labels)
+        face_list.extend(faces)
+        label_list.extend(labels)
         test_faces.extend(evaluated_faces)
         test_labels.extend(evaluated_labels)
         total_train += len(training)
         total_test += len(testing)
 
     model = recognizer()
-    model.train(train_faces, np.asarray(train_labels, dtype=np.int32))
+    label_list = np.asarray(label_list, dtype=np.int32)
+    model.train(face_list, np.array(label_list))
     correct = sum(int(model.predict(face)[0]) == label for face, label in zip(test_faces, test_labels))
     accuracy = correct / len(test_faces) * 100
     print(f"Average Accuracy : {accuracy:.2f}%")
     print(f"Prediksi benar: {correct}/{len(test_faces)} wajah uji.")
-    print(f"Gambar dilewati: train {total_train - len(train_faces)}, test {total_test - len(test_faces)}.")
+    print(f"Gambar dilewati: train {total_train - len(face_list)}, test {total_test - len(test_faces)}.")
 
     output.mkdir(parents=True, exist_ok=True)
     # Save a complete generation first; publish its pointer only after both files exist.

@@ -2,7 +2,7 @@
 
 Pengenalan wajah karakter menggunakan Python, Haar Cascade, dan OpenCV LBPH. Menu lokal mengikuti soal `O272-MATH6168-ON01-00`: training/evaluasi, prediksi, dan Exit.
 
-**Hasil uji lokal (Windows, Python 3.12.4):** model mengenali 20 dari 42 wajah uji dengan benar (47,62%). Dua gambar uji dilewati karena wajah tidak terdeteksi. Prediksi `test/Luffy.jpg` menghasilkan `Luffy 78.65%` di jendela `Predict Result`.
+**Hasil uji lokal (Windows, Python 3.12.4):** model yang dilatih dengan parameter praktikum mengenali 16 dari 37 wajah uji dengan benar (43,24%). Tujuh dari 44 gambar uji dilewati karena wajah tidak terdeteksi. Prediksi `test/Luffy.jpg` dengan model baru menampilkan `Luffy 77.27%` di jendela `Predict Result`.
 
 ## Struktur
 
@@ -74,6 +74,8 @@ Input your choice >>
 Path relatif CLI dihitung dari direktori kerja terminal. Default dataset/output tanpa argumen dihitung dari lokasi `main.py`. Menu interaktif secara khusus mewajibkan absolute path gambar.
 
 ## Cara kerja dan interpretasi hasil
+
+Baris `cv.cvtColor`, `face_cascade.detectMultiScale(gray, 1.2, 5)`, pembuatan LBPH, dan `model.train(face_list, np.array(label_list))` mengikuti Sesi 10 persis selain indentasi. Baris pemuatan XML dari `cv.data.haarcascades` mengikuti Sesi 11. Pemilihan satu wajah, split 80:20, evaluasi, penyimpanan model, dan menu disesuaikan dengan soal.
 
 - Nama kelas dan file diurutkan. Setiap kelas dibagi dengan `split = int(len(files) * 0.8)`, lalu `files[:split]` dan `files[split:]`. Pembulatan mengikuti array slicing, sehingga jumlah kecil tidak selalu tepat 80%.
 - Split dilakukan sebelum deteksi wajah; file tidak dipindahkan antarbagian setelah deteksi gagal.
